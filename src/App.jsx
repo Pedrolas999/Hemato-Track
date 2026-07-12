@@ -74,7 +74,7 @@ function Inicio({ usuarioLogeado, onLogout }) {
               </div>
               <span className="text-slate-300 group-hover:text-med-blue transition-colors">➔</span>
             </div>
-            <h3 className="font-bold text-lg sm:text-xl mb-2 text-slate-800">Buscar Donante</h3>
+            <h3 className="font-bold text-lg sm:text-xl mb-2 text-slate-800">Donantes Registrados</h3>
             <p className="text-slate-500 text-sm leading-relaxed">Validar tiempos de reposición (3/4 meses), buscar historial por cédula y registrar nuevas extracciones.</p>
           </div>
 
@@ -104,7 +104,7 @@ function Inicio({ usuarioLogeado, onLogout }) {
               </div>
               <span className="text-slate-300 group-hover:text-emerald-500 transition-colors">➔</span>
             </div>
-            <h3 className="font-bold text-lg sm:text-xl mb-2 text-slate-800">Notificar Donantes</h3>
+            <h3 className="font-bold text-lg sm:text-xl mb-2 text-slate-800">Donantes Disponibles</h3>
             <p className="text-slate-500 text-sm leading-relaxed">Gestionar alertas automáticas y recordatorios para donantes que ya cumplieron su periodo de ventana.</p>
           </div>
 

@@ -16,13 +16,13 @@ function TarjetaEstadistica({ titulo, valor, color }) {
 
 function Ajustes() {
     const navigate = useNavigate();
-    
+
     const authUser = JSON.parse(localStorage.getItem('lims_auth_user')) || {};
     const esAdmin = authUser.rol === 'admin';
 
     const [mostrarModalLimpiar, setMostrarModalLimpiar] = useState(false);
     const [tipoLimpiar, setTipoLimpiar] = useState('');
-    
+
     const [tiempoReporte, setTiempoReporte] = useState('historico');
     const [fechaInicio, setFechaInicio] = useState('');
     const [fechaFin, setFechaFin] = useState('');
@@ -42,8 +42,8 @@ function Ajustes() {
 
     // Función para validar si la bolsa es apta (sin marcadores positivos)
     const esBolsaApta = (m) => {
-        return !(m.hiv === 'Positivo' || m.sifilis === 'Positivo' || m.ch === 'Positivo' || 
-                m.htlv === 'Positivo' || m.av === 'Positivo' || m.coreb === 'Positivo' || m.hcv === 'Positivo');
+        return !(m.hiv === 'Positivo' || m.sifilis === 'Positivo' || m.ch === 'Positivo' ||
+            m.htlv === 'Positivo' || m.av === 'Positivo' || m.coreb === 'Positivo' || m.hcv === 'Positivo');
     };
 
     useEffect(() => {
@@ -67,7 +67,7 @@ function Ajustes() {
             const serologiasPositivas = {
                 vih: procesadas.filter(m => m.vih === 'Positivo').length,
                 sifilis: procesadas.filter(m => m.sifilis === 'Positivo').length,
-                chagas: procesadas.filter(m => m.ch === 'Positivo').length 
+                chagas: procesadas.filter(m => m.ch === 'Positivo').length
             };
 
             setStats({
@@ -82,7 +82,7 @@ function Ajustes() {
         };
         cargarDatos();
     }, []);
-    
+
     const handleLimpiarDatos = () => {
         alert('ℹ️ Por seguridad y para preservar la integridad de los datos en la presentación de grado, el borrado masivo ha sido desactivado.');
         setMostrarModalLimpiar(false);
@@ -93,7 +93,7 @@ function Ajustes() {
         const todosDonantes = await obtenerDonantes();
         const todasMuestras = await obtenerMuestras();
         const hoy = new Date();
-        
+
         let muestrasFiltradas = todasMuestras;
         let donorsFiltrados = todosDonantes;
 
@@ -103,7 +103,7 @@ function Ajustes() {
             muestrasFiltradas = todasMuestras.filter(m => new Date(m.fechaRegistro) >= hace7Dias);
             donorsFiltrados = todosDonantes.filter(d => d.fechaDonacion && new Date(d.fechaDonacion) >= hace7Dias);
         } else if (tiempoReporte === 'mes') {
-            const mesActual = hoy.toISOString().slice(0, 7); 
+            const mesActual = hoy.toISOString().slice(0, 7);
             muestrasFiltradas = todasMuestras.filter(m => m.fechaRegistro && m.fechaRegistro.startsWith(mesActual));
             donorsFiltrados = todosDonantes.filter(d => d.fechaDonacion && d.fechaDonacion.startsWith(mesActual));
         } else if (tiempoReporte === 'personalizado' && fechaInicio && fechaFin) {
@@ -127,7 +127,7 @@ function Ajustes() {
         const donantesNoAptosSet = new Set();
         todosDonantes.forEach(d => {
             const susMuestras = todasMuestras.filter(m => m.donanteCedula === d.cedula);
-            const esNoApto = susMuestras.some(m => 
+            const esNoApto = susMuestras.some(m =>
                 m.hiv === 'Positivo' || m.sifilis === 'Positivo' || m.ch === 'Positivo' ||
                 m.htlv === 'Positivo' || m.av === 'Positivo' || m.coreb === 'Positivo' || m.hcv === 'Positivo'
             );
@@ -148,11 +148,11 @@ function Ajustes() {
         muestrasFiltradas.forEach(m => {
             const cedula = m.donanteCedula || m.donante_cedula;
             const isDonanteApto = !donantesNoAptosSet.has(cedula);
-            const isMuestraLimpia = m.estado === 'Procesada' && 
-                                    m.hiv !== 'Positivo' && m.sifilis !== 'Positivo' && 
-                                    m.ch !== 'Positivo' && m.htlv !== 'Positivo' && 
-                                    m.av !== 'Positivo' && m.coreb !== 'Positivo' && 
-                                    m.hcv !== 'Positivo';
+            const isMuestraLimpia = m.estado === 'Procesada' &&
+                m.hiv !== 'Positivo' && m.sifilis !== 'Positivo' &&
+                m.ch !== 'Positivo' && m.htlv !== 'Positivo' &&
+                m.av !== 'Positivo' && m.coreb !== 'Positivo' &&
+                m.hcv !== 'Positivo';
 
             if (isDonanteApto && isMuestraLimpia) {
                 volSangreTotal += (parseInt(m.volumen) || 0);
@@ -188,30 +188,30 @@ function Ajustes() {
     const handleExportarPDF = async () => {
         const metricas = await calcularMetricasReporte();
         const hoy = new Date().toLocaleDateString();
-        
-        const textoPeriodo = tiempoReporte === 'personalizado' 
-            ? `DESDE ${fechaInicio} HASTA ${fechaFin}` 
+
+        const textoPeriodo = tiempoReporte === 'personalizado'
+            ? `DESDE ${fechaInicio} HASTA ${fechaFin}`
             : tiempoReporte.toUpperCase();
-        
+
         const doc = new jsPDF();
-        
+
         doc.setFontSize(18);
-        doc.setTextColor(30, 58, 138); 
+        doc.setTextColor(30, 58, 138);
         doc.text("Reporte Gerencial y de Inventario", 14, 20);
-        
+
         doc.setFontSize(11);
         doc.setTextColor(100);
         doc.text(`Sistema Hemato-Track | Periodo: ${textoPeriodo} | Fecha: ${hoy}`, 14, 28);
-        
+
         doc.setFontSize(14);
         doc.setTextColor(0);
         doc.text("1. Detalle de Bolsas (Aptas para Uso Clínico)", 14, 40);
-        
+
         const tablaBolsasBody = metricas.detalles.map(b => [
             b.codigo, b.segmento, nombresGrupos[b.grupo] || b.grupo,
             b.volTotal, b.volGlobular, b.volPlasma, b.volPlaquetas, b.fecha
         ]);
-        
+
         autoTable(doc, {
             startY: 45,
             head: [['Código', 'Seg.', 'Grupo', 'S.Total (ml)', 'Globular(ml)', 'Plasma(ml)', 'Plaq(ml)', 'Fecha']],
@@ -220,13 +220,13 @@ function Ajustes() {
             headStyles: { fillColor: [159, 18, 57] },
             styles: { fontSize: 8, cellPadding: 2 }
         });
-        
+
         let finalY = doc.lastAutoTable.finalY + 15;
         if (finalY > 240) { doc.addPage(); finalY = 20; }
-        
+
         doc.setFontSize(14);
         doc.text("2. Volúmenes (ml)", 14, finalY);
-        
+
         autoTable(doc, {
             startY: finalY + 5,
             head: [['Componente', 'Volumen Total']],
@@ -241,12 +241,12 @@ function Ajustes() {
             margin: { left: 14 },
             tableWidth: 80
         });
-        
+
         doc.setFontSize(14);
         doc.text("3. Inventario de Bolsas", 110, finalY);
-        
+
         const tablaGrupos = Object.entries(metricas.grupos).map(([g, c]) => [nombresGrupos[g] || g, c]);
-        
+
         autoTable(doc, {
             startY: finalY + 5,
             head: [['Grupo Sanguíneo', 'Cant. Bolsas']],
@@ -262,7 +262,7 @@ function Ajustes() {
 
         doc.setFontSize(14);
         doc.text("4. Estadísticas de Donantes", 14, finalY2);
-        
+
         autoTable(doc, {
             startY: finalY2 + 5,
             head: [['Métrica', 'Cantidad']],
@@ -276,7 +276,7 @@ function Ajustes() {
             margin: { left: 14 },
             tableWidth: 80
         });
-        
+
         doc.save(`Reporte_Hemato-Track_${tiempoReporte}_${new Date().getTime()}.pdf`);
     };
 
@@ -287,11 +287,11 @@ function Ajustes() {
         }
 
         const metricas = await calcularMetricasReporte();
-        
+
         const cuerpoCorreo = `Saludos cordiales,\n\nPor medio de la presente se remite el reporte estadístico del Banco de Sangre correspondiente al periodo: ${tiempoReporte.toUpperCase()}.\n\n📊 MÉTRICAS DE DONANTES\n• Donantes Totales: ${metricas.donantesTotales}\n• Donantes Aptos: ${metricas.donantesAptos}\n• Donantes No Aptos: ${metricas.donantesNoAptos}\n\n🩸 MÉTRICAS DE EXTRACCIONES\n• Extracciones Totales: ${metricas.extraccionesTotales}\n• Extracciones Procesadas: ${metricas.extraccionesProcesadas}\n• Extracciones Pendientes: ${metricas.extraccionesPendientes}\n\nGenerado automáticamente por el Sistema Hemato-Track.\nFecha de emisión: ${new Date().toLocaleDateString()}\nUsuario responsable: ${authUser.nombre || 'Administrador'}`;
 
         const enlaceMailto = `mailto:${correoDestino}?subject=Reporte Gerencial Hemato-Track - ${new Date().toLocaleDateString()}&body=${encodeURIComponent(cuerpoCorreo)}`;
-        
+
         window.location.href = enlaceMailto;
     };
 
@@ -332,15 +332,27 @@ function Ajustes() {
                             <p className="text-slate-500 text-sm">No hay datos de grupos sanguíneos.</p>
                         ) : (
                             <div className="space-y-3">
-                                {Object.entries(stats.grupos).sort((a, b) => b[1] - a[1]).map(([grupo, count]) => (
-                                    <div key={grupo} className="flex items-center gap-3">
-                                        <span className="w-32 font-bold text-med-accent text-xs">{nombresGrupos[grupo] || grupo}</span>
-                                        <div className="flex-grow h-6 bg-slate-100 rounded-full overflow-hidden">
-                                            <div className="h-full bg-med-accent rounded-full" style={{ width: `${(count / stats.totalDonors) * 100}%` }}></div>
+                                {Object.entries(stats.grupos).sort((a, b) => b[1] - a[1]).map(([grupo, count]) => {
+                                    // NUEVO: Cálculo del porcentaje en base al inventario total de volumen
+                                    const porcentaje = stats.inventarioTotal > 0
+                                        ? ((count / stats.inventarioTotal) * 100).toFixed(1)
+                                        : 0;
+
+                                    return (
+                                        <div key={grupo} className="flex items-center gap-3">
+                                            <span className="w-32 font-bold text-med-accent text-xs">{nombresGrupos[grupo] || grupo}</span>
+                                            <div className="flex-grow h-6 bg-slate-100 rounded-full overflow-hidden">
+                                                {/* NUEVO: La barra de progreso ahora usa la variable de porcentaje calculada arriba */}
+                                                <div className="h-full bg-med-accent rounded-full transition-all duration-500" style={{ width: `${porcentaje}%` }}></div>
+                                            </div>
+                                            {/* NUEVO: Se muestra el porcentaje junto al valor en ml */}
+                                            <div className="flex flex-col items-end w-16 leading-tight">
+                                                <span className="text-sm font-bold text-slate-700">{porcentaje}%</span>
+                                                <span className="text-[10px] text-slate-500">{count} ml</span>
+                                            </div>
                                         </div>
-                                        <span className="text-sm text-slate-600 w-8">{count}</span>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -372,10 +384,10 @@ function Ajustes() {
                             📑 Reporte Local (PDF)
                         </h3>
                         <p className="text-sm text-slate-500 mb-4">Descargue el resumen estadístico a su computadora en formato PDF según el periodo seleccionado.</p>
-                        
+
                         <div className="flex flex-col gap-3 mb-4 mt-auto">
-                            <select 
-                                value={tiempoReporte} 
+                            <select
+                                value={tiempoReporte}
                                 onChange={(e) => setTiempoReporte(e.target.value)}
                                 className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-medium"
                             >
@@ -401,14 +413,14 @@ function Ajustes() {
                         <h3 className="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2">
                             📧 Notificar al Ente Superior
                         </h3>
-                        
+
                         {esAdmin ? (
                             <>
                                 <p className="text-sm text-slate-500 mb-4">Envíe el resumen estadístico por correo. Utiliza el mismo periodo seleccionado a la izquierda.</p>
                                 <div className="mb-4 mt-auto">
-                                    <input 
-                                        type="email" 
-                                        value={correoDestino} 
+                                    <input
+                                        type="email"
+                                        value={correoDestino}
                                         onChange={(e) => setCorreoDestino(e.target.value)}
                                         placeholder="ejemplo@ministerio.gob.ve"
                                         className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-medium"
@@ -439,7 +451,7 @@ function Ajustes() {
                         </div>
                         <div>
                             <p className="text-slate-500">Versión</p>
-                            <p className="font-medium">1.0.0 (Cloud Edition)</p>
+                            <p className="font-medium">1.5.2 (Cloud Edition)</p>
                         </div>
                         <div>
                             <p className="text-slate-500">Tecnología</p>
